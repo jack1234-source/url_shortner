@@ -22,10 +22,7 @@ def generate_short_url() -> str:
 
 @app.get("/")
 def read_root(request: Request):
-    return templates.TemplateResponse(
-        "index.html",
-        {"request": request},
-    )
+    return templates.TemplateResponse(request,"index.html")
 
 #create a new url mapping
 @app.post("/urls/", response_model=schemas.URL)
