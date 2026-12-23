@@ -2,7 +2,7 @@
 
 > A clean, fast URL shortener powered by FastAPI.
 
-Shortly turns long URLs into compact six-character links. It pairs a polished web interface with a small REST API, PostgreSQL persistence, and optional Redis caching for fast redirects.
+Shortly turns long URLs into compact six-character links. It pairs a polished web interface with a small REST API, PostgreSQL persistence, and Redis integration.
 
 ![Status](https://img.shields.io/badge/status-active-success)
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
@@ -13,7 +13,7 @@ Shortly turns long URLs into compact six-character links. It pairs a polished we
 - **One-click shortening** — paste a URL and receive a shareable short link.
 - **Simple API** — create links with a JSON request.
 - **Persistent storage** — mappings are saved in PostgreSQL.
-- **Fast redirects** — Redis can cache frequently used mappings.
+- **Redis integration** — the application initializes a Redis client for redirect caching.
 - **Duplicate awareness** — existing URLs return their current short code.
 - **Interactive docs** — explore the API through Swagger UI or ReDoc.
 
@@ -179,18 +179,6 @@ flowchart LR
     F --> G[Return short link]
     G --> H[Redirect visitor to original URL]
 ```
-## Internal data flow (among databases)
-```mermaid
-flowchart LR
-    A[user submits Short URL] --> B[FastAPI validates request]
-    B --> C{URL checks Redis database (cache)}
-    C -->|Yes| D[Returns original url(from redis)]
-    C -->|No|  E{Checks the PostgreSQL}
-    E -->|Yes| F[Sets data on redis and returns original url(from postgreSQL)]
-    E -->|No| G[No data found in PostgreSQL]
-```
-
-
 Short codes use a random mix of uppercase letters, lowercase letters, and digits. The application checks PostgreSQL before accepting a generated code to avoid collisions.
 
 ## Notes
