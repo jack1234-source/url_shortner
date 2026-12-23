@@ -1,10 +1,19 @@
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+import redis
 from dotenv import load_dotenv
 import os
 
 load_dotenv()
+
+#Implementing redis client
+redis_client = redis.Redis.from_url(
+    os.getenv("REDIS_URL"),
+    decode_responses=True
+)
+
+#details for postgresql 
 USER = os.getenv("user")
 PASSWORD = os.getenv("password")
 HOST = os.getenv("host")

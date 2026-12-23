@@ -1,15 +1,17 @@
 from pathlib import Path
-
 from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
-from database import get_db
+from database import get_db, redis_client
 import models
 import schemas
 import random 
+
 app = FastAPI()
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+
+
 
 #Create tables
 models.Base.metadata.create_all(bind=models.engine)
@@ -29,7 +31,7 @@ def read_root(request: Request):
 def create_url(url: schemas.URLBase, db: Session = Depends(get_db)):
     db_query=db.query(models.URL).filter(models.URL.original_url == url.original_url).first()
     if db_query and db_query.original_url == url.original_url:
-        raise HTTPException(status_code=400, detail=f"URL already exists: {db_query.short_url}")
+        raise HTTPException(status_code=400, detail=f"{db_query.short_url}")
     short_url : str = ""
     while True:
         short_url = generate_short_url()
@@ -46,9 +48,13 @@ def create_url(url: schemas.URLBase, db: Session = Depends(get_db)):
 
 @app.get("/{short_url}", response_model=schemas.URL)
 def read_url(short_url: str, db: Session = Depends(get_db)):
+    value = redis_client.get('foo')
+    if value:
+        return RedirectResponse(value)
     db_url = db.query(models.URL).filter(models.URL.short_url == short_url).first()
     if db_url is None:
         raise HTTPException(status_code=404, detail="URL not found")
+    redis_client.set(db_url.short_url, db_url.original_url, ex=60)
     return RedirectResponse(db_url.original_url)
 
 

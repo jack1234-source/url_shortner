@@ -132,12 +132,12 @@
                 }
 
                 result.dataset.state = "success";
-                result.textContent = `Short URL: ${data.short_url}`;
+                result.textContent = `Short URL:${window.location.href}${data.short_url}`;
             } catch (error) {
                 result.dataset.state = "error";
                 result.textContent =
                     error instanceof Error
-                        ? error.message
+                        ? `Url already exists: ${window.location.href}${error.message}`
                         : "Unable to create the short URL.";
             } finally {
                 submitButton.disabled = false;
