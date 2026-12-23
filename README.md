@@ -179,6 +179,17 @@ flowchart LR
     F --> G[Return short link]
     G --> H[Redirect visitor to original URL]
 ```
+## Internal data flow (among databases)
+```mermaid
+flowchart LR
+    A[user submits Short URL] --> B[FastAPI validates request]
+    B --> C{URL checks Redis database (cache)}
+    C -->|Yes| D[Returns original url(from redis)]
+    C -->|No|  E{Checks the PostgreSQL}
+    E -->|Yes| F[Sets data on redis and returns original url(from postgreSQL)]
+    E -->|No| G[No data found in PostgreSQL]
+```
+
 
 Short codes use a random mix of uppercase letters, lowercase letters, and digits. The application checks PostgreSQL before accepting a generated code to avoid collisions.
 
