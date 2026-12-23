@@ -171,13 +171,20 @@ The endpoint redirects to the original URL. An unknown code returns HTTP `404`.
 
 ```mermaid
 flowchart LR
-    A[User submits URL] --> B[FastAPI validates request]
+    A[User submits original URL] --> B[FastAPI validates request]
     B --> C{URL already exists?}
     C -->|Yes| D[Return existing short code]
     C -->|No| E[Generate six-character code]
     E --> F[Save mapping in PostgreSQL]
     F --> G[Return short link]
-    G --> H[Redirect visitor to original URL]
+    D --> H[Short link is requested]
+    G --> H
+    H --> I{Redis cache hit?}
+    I -->|Yes| J[Redirect to cached original URL]
+    I -->|No| K[Look up short code in PostgreSQL]
+    K --> L[Save original URL in Redis]
+    L --> M[Redirect to original URL]
+    K -->|Not found| N[Return HTTP 404]
 ```
 Short codes use a random mix of uppercase letters, lowercase letters, and digits. The application checks PostgreSQL before accepting a generated code to avoid collisions.
 
